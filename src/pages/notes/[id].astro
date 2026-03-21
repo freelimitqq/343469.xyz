@@ -1,0 +1,27 @@
+﻿---
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map(note => ({ params: { id: note.id } }));
+}
+
+const { id } = Astro.params;
+const notes = await getCollection('notes');
+const entry = notes.find(n => n.id === id);
+const { Content } = await render(entry);
+---
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <title>{entry.data.title}</title>
+  </head>
+  <body>
+    <a href="/"> 返回</a>
+    <h1>{entry.data.title}</h1>
+    <p>{entry.data.date.toISOString().split('T')[0]}</p>
+    <div>
+      <Content />
+    </div>
+  </body>
+</html>
